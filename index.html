@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN" class="is-locked">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personal OS Blog Clone</title>
+    <meta
+      name="description"
+      content="A personal blog prototype inspired by terminal launch, desktop windows, and AI partner interactions."
+    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fira+Code:wght@400;500;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="transition-overlay" id="transitionOverlay"></div>
+
+    <nav class="pill-nav is-hidden" id="pillNav" aria-label="主导航">
+      <button class="is-active" type="button" data-tab="home"><span>01</span>主页</button>
+      <button type="button" data-tab="works"><span>02</span>作品集</button>
+      <button type="button" data-tab="system"><span>03</span>我的OS</button>
+    </nav>
+
+    <main class="tab-page is-active" id="page-home">
+      <section class="hero-section" id="heroSection">
+        <div class="laptop" id="introLaptop">
+          <div class="laptop-bezel" id="laptopBezel">
+            <div class="laptop-notch"></div>
+            <div class="laptop-screen" id="laptopScreen">
+              <div class="terminal" id="introTerminal">
+                <div class="terminal-titlebar">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                  <span class="terminal-title">you@universe ~ zsh</span>
+                </div>
+                <div id="terminalLines"></div>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-hinge"></div>
+          <div class="laptop-base"></div>
+          <div class="laptop-shadow"></div>
+        </div>
+
+        <button class="hero-cta" id="heroCta" type="button">
+          <span>Press Enter to Launch</span>
+          <b aria-hidden="true">↓</b>
+        </button>
+      </section>
+
+      <section class="desktop" id="desktop" aria-label="个人操作系统桌面">
+        <div class="desktop-menubar">
+          <strong>clubsspades OS</strong>
+          <span>About</span>
+          <span>Values</span>
+          <span>Now</span>
+          <time id="desktopClock">--:--</time>
+        </div>
+
+        <div class="desktop-surface" id="desktopSurface">
+          <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+          <div class="sticker" id="profileSticker" aria-label="可拖拽贴纸">
+            <div class="sticker-tape"></div>
+            <div class="sticker-face">
+              <span class="sticker-eye"></span>
+              <span class="sticker-eye"></span>
+              <span class="sticker-mouth"></span>
+            </div>
+            <div class="sticker-copy">
+              <strong>CLUBS</strong>
+              <span>building with AI</span>
+            </div>
+          </div>
+
+          <div class="desktop-icons" id="desktopIcons">
+            <button class="desktop-icon" type="button" data-win="win-domain" style="top:24px;right:24px">
+              <span class="file-icon ext-md"></span>
+              <span>域名教程</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-life" style="top:114px;right:24px">
+              <span class="file-icon ext-md"></span>
+              <span>人生系统</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-deploy" style="top:204px;right:24px">
+              <span class="file-icon ext-md"></span>
+              <span>部署教程</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-notes" style="top:294px;right:24px">
+              <span class="file-icon ext-html"></span>
+              <span>AI搭档生活</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-library" style="top:384px;right:24px">
+              <span class="file-icon ext-html"></span>
+              <span>心理学书库</span>
+            </button>
+
+            <button class="desktop-icon" type="button" data-win="win-design-folder" style="top:24px;right:116px">
+              <span class="folder-icon-art"></span>
+              <span>Design Skill</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-tool" style="top:114px;right:116px">
+              <span class="file-icon ext-html"></span>
+              <span>Build Tool</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-dashboard" style="top:204px;right:116px">
+              <span class="file-icon ext-html"></span>
+              <span>个人看板</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-work" style="top:294px;right:116px">
+              <span class="folder-icon-art"></span>
+              <span>Work With Me</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-agent" style="top:384px;right:116px">
+              <span class="agent-app-icon"><i></i></span>
+              <span>Agent</span>
+            </button>
+            <button class="desktop-icon" type="button" data-win="win-history" style="top:24px;right:208px">
+              <span class="folder-icon-art"></span>
+              <span>网页进化史</span>
+            </button>
+          </div>
+
+          <p class="desktop-hint">Double click 打开 · Drag 移动图标/窗口 · Scroll 继续</p>
+
+          <template id="win-work">
+            <article class="os-window work-window" data-title="Work With Me">
+              <div class="window-body">
+                <div class="paper-window">
+                  <div class="paper-tape"></div>
+                  <h2>Work With Me</h2>
+                  <p class="mono-line">1 human + AI = tiny studio</p>
+                  <div class="service-grid">
+                    <section>
+                      <span>01</span>
+                      <h3>AI 内容系统</h3>
+                      <p>从选题、脚本、图文到分发，把创作流程做成可复用工作流。</p>
+                    </section>
+                    <section>
+                      <span>02</span>
+                      <h3>企业培训</h3>
+                      <p>让团队从工具试用走向真实落地，搭出属于自己的 Agent 流程。</p>
+                    </section>
+                  </div>
+                  <div class="link-row">
+                    <a href="mailto:hello@example.com">hello@example.com</a>
+                    <a href="#works" data-goto="works">查看作品集</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-agent">
+            <article class="os-window agent-window" data-title="Agent">
+              <div class="window-body agent-shell">
+                <aside>
+                  <span class="agent-avatar"><i></i></span>
+                  <button type="button" aria-label="语音"></button>
+                </aside>
+                <section>
+                  <div class="agent-tabs">
+                    <span class="is-active">对话</span>
+                    <span>交付</span>
+                    <span>闹钟</span>
+                    <span>心迹</span>
+                    <span>接入</span>
+                  </div>
+                  <div class="agent-search">搜索聊天记录...</div>
+                  <div class="agent-chat">
+                    <div class="bubble user">跟来看我网站的人打个招呼吧。</div>
+                    <div class="bot-row">
+                      <span class="mini-avatar"></span>
+                      <p><small>被 cue 到了。</small>你好，我是这个站点里的 Agent 伙伴。这个网页从终端启动，到桌面窗口，再到作品集，都是为了让个人博客像一个能被探索的工作空间。</p>
+                    </div>
+                    <div class="bubble user">别太自由发挥，简洁一点。</div>
+                    <div class="bot-row">
+                      <span class="mini-avatar"></span>
+                      <p><small>收到。</small>随时双击图标、拖动窗口，看看这个人的想法如何被组织起来。</p>
+                    </div>
+                  </div>
+                  <div class="agent-input">
+                    <span>输入消息...</span>
+                    <strong>Max</strong>
+                    <button type="button" aria-label="发送">↗</button>
+                    <a href="#system">coming soon - 正在接入中</a>
+                  </div>
+                </section>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-design-folder">
+            <article class="os-window folder-window" data-title="Design Skill">
+              <div class="window-body folder-grid">
+                <button type="button" data-win="win-design-intro"><span class="small-file ext-html"></span><em>Design Skill介绍</em></button>
+                <button type="button" data-win="win-readme"><span class="small-file ext-html"></span><em>Demo Cards</em></button>
+                <button type="button" data-win="win-story"><span class="small-file ext-html"></span><em>制作故事</em></button>
+                <button type="button" data-win="win-components"><span class="small-file ext-html"></span><em>组件库</em></button>
+                <button type="button" data-win="win-repo"><span class="small-file ext-git"></span><em>GitHub Repo</em></button>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-history">
+            <article class="os-window folder-window" data-title="网页进化史">
+              <div class="window-body folder-grid">
+                <button type="button" data-win="win-v1"><span class="small-file ext-html"></span><em>Ver 1 初代网页</em></button>
+                <button type="button" data-win="win-v2"><span class="small-file ext-html"></span><em>Ver 2 白板实验</em></button>
+                <button type="button" data-win="win-v3"><span class="small-file ext-html"></span><em>Ver 3 当前版本</em></button>
+                <button type="button" data-win="win-play"><span class="small-file ext-html"></span><em>Playground</em></button>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-domain">
+            <article class="os-window doc-window" data-title="域名教程.md">
+              <div class="window-body markdown-body">
+                <h2>域名教程</h2>
+                <p>记录从购买域名、解析 DNS、绑定部署平台到 HTTPS 生效的完整路径。</p>
+                <ul>
+                  <li>选择一个短而好记的域名。</li>
+                  <li>用 CNAME 指向你的部署服务。</li>
+                  <li>等待证书签发，再检查重定向。</li>
+                </ul>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-life">
+            <article class="os-window doc-window" data-title="life-system.md">
+              <div class="window-body markdown-body">
+                <h2>人生系统</h2>
+                <p>把输入、计划、行动、复盘做成一个轻量 OS，让信息不只是被收集，而是被使用。</p>
+                <blockquote>好的系统不是更复杂，而是让重要的事更容易发生。</blockquote>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-deploy">
+            <article class="os-window doc-window" data-title="deploy.md">
+              <div class="window-body markdown-body">
+                <h2>部署教程</h2>
+                <p>静态站可以直接部署到 Vercel、Netlify、Cloudflare Pages，或任何支持静态文件的服务器。</p>
+                <pre><code>npm run build
+deploy ./dist</code></pre>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-notes">
+            <article class="os-window doc-window" data-title="ai-partner.html">
+              <div class="window-body markdown-body">
+                <h2>和 AI 搭档生活</h2>
+                <p>这里可以放教程、踩坑、对话片段，以及你如何把 AI 融入日常创作和工作。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-library">
+            <article class="os-window doc-window" data-title="library.html">
+              <div class="window-body markdown-body">
+                <h2>心理学书库</h2>
+                <p>把阅读笔记、概念网络和个人观察用可视化方式连接起来。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-tool">
+            <article class="os-window doc-window" data-title="build-tool.html">
+              <div class="window-body markdown-body">
+                <h2>Build Your Own Tool</h2>
+                <p>从一个重复动作出发，拆成输入、规则、输出，再把它做成自己的小工具。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-dashboard">
+            <article class="os-window doc-window" data-title="dashboard.html">
+              <div class="window-body markdown-body">
+                <h2>个人看板</h2>
+                <p>聚合任务、项目、内容日历和每日 brief，让个人工作流有一个稳定入口。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-design-intro">
+            <article class="os-window doc-window" data-title="design-skill.html">
+              <div class="window-body markdown-body">
+                <h2>Design Skill 介绍</h2>
+                <p>把审美偏好、组件规则、字体和排版写成说明，让 AI 输出更稳定。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-readme">
+            <article class="os-window doc-window" data-title="demo-cards.html">
+              <div class="window-body markdown-body">
+                <h2>Demo ReadMe Cards</h2>
+                <p>这里展示项目卡、教程卡、实验卡的统一样式。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-story">
+            <article class="os-window doc-window" data-title="story.html">
+              <div class="window-body markdown-body">
+                <h2>制作故事</h2>
+                <p>从混乱的参考图，到可以反复调用的设计语言。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-components">
+            <article class="os-window doc-window" data-title="components.html">
+              <div class="window-body markdown-body">
+                <h2>组件库</h2>
+                <p>按钮、纸条、窗口、卡片、终端行，组成这个个人 OS 的基本积木。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-repo">
+            <article class="os-window doc-window" data-title="repo.git">
+              <div class="window-body markdown-body">
+                <h2>GitHub Repo</h2>
+                <p>替换成你的仓库链接，让访客从桌面里直接打开源代码或项目说明。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-v1">
+            <article class="os-window doc-window alert-window" data-title="Ver 1">
+              <div class="window-body markdown-body">
+                <h2>Ver 1</h2>
+                <p>最早的版本像一张名片，只回答“我是谁”。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-v2">
+            <article class="os-window doc-window alert-window" data-title="Ver 2">
+              <div class="window-body markdown-body">
+                <h2>Ver 2</h2>
+                <p>第二版开始尝试白板和空间化组织，把内容变成可以走进去的地图。</p>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-v3">
+            <article class="os-window doc-window alert-window" data-title="当前版本">
+              <div class="window-body markdown-body centered-doc">
+                <h2>你已经在 Ver 3 里了</h2>
+                <p>请勿递归打开自己。</p>
+                <button type="button" data-close-window>知道了</button>
+              </div>
+            </article>
+          </template>
+
+          <template id="win-play">
+            <article class="os-window doc-window alert-window" data-title="Playground">
+              <div class="window-body markdown-body">
+                <h2>Playground</h2>
+                <p>这里可以放尚未完成的交互实验。</p>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <section class="exit-section" id="exitSection">
+        <div class="exit-sticky">
+          <div class="laptop exit-laptop" id="exitLaptop">
+            <div class="laptop-bezel">
+              <div class="laptop-notch"></div>
+              <div class="laptop-screen exit-screen" id="exitScreen">
+                <div class="goodbye-screen" id="goodbyeScreen">
+                  <div class="terminal-titlebar">
+                    <span class="dot dot-red"></span>
+                    <span class="dot dot-yellow"></span>
+                    <span class="dot dot-green"></span>
+                    <span class="terminal-title">you@universe ~ zsh</span>
+                  </div>
+                  <div class="goodbye-terminal">
+                    <p><span>$ </span>echo "see you"</p>
+                    <p class="output">See you next time.</p>
+                    <p><span>$ </span>cat contact.md</p>
+                    <p class="output"><a href="mailto:hello@example.com">hello@example.com</a></p>
+                    <p><span>$ </span>fortune</p>
+                    <p class="dim">Build the room your future work wants to live in.</p>
+                    <p><span>$ </span>exit</p>
+                    <p class="gold">[Process completed]</p>
+                  </div>
+                  <footer>© 2026 Personal OS · Built with AI</footer>
+                </div>
+              </div>
+            </div>
+            <div class="laptop-hinge"></div>
+            <div class="laptop-base"></div>
+            <div class="laptop-shadow"></div>
+          </div>
+        </div>
+        <div class="back-to-start">
+          <button id="backToStart" type="button"><span>↑</span>回到开始 · Back to Start</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="tab-page" id="page-works">
+      <section class="works-page">
+        <div class="workflow-screen">
+          <h1>1 Human + AI = Tiny Studio</h1>
+          <p>CLUBSSPADES ·INTJ·网络安全·🎮</p>
+          <div class="workflow-columns">
+            <section>
+              <h2>RESEARCH & THINK</h2>
+              <i></i>
+              <article><strong>Daily Brief</strong><span>让 AI 定时整理趋势、线索和机会。</span></article>
+              <article><strong>竞品分析</strong><span>拆解功能、内容和增长路径。</span></article>
+              <article><strong>决策框架</strong><span>人做判断，AI 帮你把材料摆好。</span></article>
+            </section>
+            <section>
+              <h2>CREATE & BUILD</h2>
+              <i></i>
+              <article><strong>内容创作</strong><span>脚本、图文、多平台分发。</span></article>
+              <article><strong>视觉生成</strong><span>品牌物料、知识图解、封面系统。</span></article>
+              <article><strong>工具开发</strong><span>把重复工作变成自己的小工具。</span></article>
+            </section>
+            <section>
+              <h2>ANALYZE & OPERATE</h2>
+              <i></i>
+              <article><strong>项目管理</strong><span>从任务到复盘自动追踪。</span></article>
+              <article><strong>SOP 搭建</strong><span>把经验沉淀成可以复用的流程。</span></article>
+              <article><strong>数据驱动</strong><span>看趋势，也看真实转化。</span></article>
+            </section>
+          </div>
+        </div>
+
+        <p class="section-kicker">ls works/</p>
+        <h2 class="section-heading">作品集</h2>
+        <div class="work-grid">
+          <article>
+            <span>dim_01</span>
+            <h3>内容创作</h3>
+            <p>记录 AI × 生活的实践：教程、踩坑、复盘，以及和 Agent 搭档的日常。</p>
+            <a href="#">内部视角：作品集如何呈现</a>
+            <a href="#">用 Skill 定制个人 IP 配图</a>
+            <a href="#">更多内容入口</a>
+          </article>
+          <article>
+            <span>dim_02</span>
+            <h3>设计系统 Skill</h3>
+            <p>把配色、字体、组件和排版写成设计说明，降低每次创作的审美损耗。</p>
+            <a href="#">Design Skill 介绍</a>
+            <a href="#">GitHub Repo</a>
+          </article>
+          <article>
+            <span>dim_03</span>
+            <h3>AI 实践</h3>
+            <p>从个人仪表盘、知识库到自动化工具，用小项目持续改造自己的工作方式。</p>
+            <a href="#">个人仪表盘</a>
+            <a href="#">Build Your Own Tool</a>
+            <a href="#">知识网络</a>
+          </article>
+          <article>
+            <span>dim_04</span>
+            <h3>品牌运营</h3>
+            <p class="empty-note">更多作品整理中 →</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <main class="tab-page" id="page-system">
+      <section class="system-page">
+        <iframe id="systemFrame" title="Personal OS Canvas" data-src="os-canvas.html?v=canvas3"></iframe>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

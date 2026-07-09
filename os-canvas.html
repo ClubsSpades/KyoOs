@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>clubsspades Canvas</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap");
+
+      :root {
+        --paper: #fffdf7;
+        --ink: #23243a;
+        --muted: #6f7182;
+        --blue: #4d82d8;
+        --blue-soft: #d8e6ff;
+        --blue-pale: #edf5ff;
+        --yellow: #ffd84a;
+        --yellow-soft: #fff5c9;
+        --pink: #ff95b4;
+        --red-soft: #fff0f0;
+        --line: #bfd3f2;
+        --shadow: 0 18px 44px rgba(78, 116, 175, 0.13);
+        --font-sans: "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-cn-title: "汇文明朝体", "Huiwen-mincho", "Noto Serif SC", serif;
+        --font-display: "Fraunces", "Times New Roman", serif;
+        --font-hand: "Caveat", cursive;
+        --font-code: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+      }
+
+      body {
+        cursor: grab;
+      }
+
+      body.is-dragging {
+        cursor: grabbing;
+      }
+
+      button,
+      a {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app-shell {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        background: var(--paper);
+      }
+
+      .sidebar {
+        position: absolute;
+        z-index: 20;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 302px;
+        background: rgba(255, 253, 247, 0.95);
+        border-right: 3px dashed #d7e3f8;
+        box-shadow: 8px 0 30px rgba(124, 153, 198, 0.08);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 72px;
+        padding: 16px 24px;
+        border-bottom: 3px dashed #d7e3f8;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 3px solid var(--blue);
+        border-radius: 10px;
+        background: var(--yellow);
+        color: var(--blue);
+        font-family: var(--font-display);
+        font-weight: 700;
+      }
+
+      .brand-name {
+        color: var(--blue);
+        font-family: var(--font-hand);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 22px 10px;
+        color: var(--blue);
+        font-family: var(--font-hand);
+        font-size: 25px;
+        font-weight: 700;
+      }
+
+      .spark {
+        color: var(--blue);
+        font-size: 20px;
+      }
+
+      .layer-list {
+        display: grid;
+        gap: 4px;
+        max-height: calc(100vh - 350px);
+        overflow-y: auto;
+        padding: 0 10px;
+        scrollbar-width: none;
+      }
+
+      .layer-list::-webkit-scrollbar {
+        display: none;
+      }
+
+      .layer-item {
+        display: grid;
+        grid-template-columns: 18px 1fr 20px;
+        align-items: center;
+        min-height: 33px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #5d6070;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+
+      .layer-item:hover {
+        background: rgba(77, 130, 216, 0.08);
+        color: var(--blue);
+      }
+
+      .layer-item.active {
+        background: var(--yellow-soft);
+        color: var(--blue);
+      }
+
+      .layer-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .layer-dot.ring {
+        border: 3px solid var(--blue);
+        background: var(--yellow);
+      }
+
+      .layer-dot.pink {
+        border: 3px solid var(--blue);
+        background: var(--pink);
+      }
+
+      .eye {
+        opacity: 0.38;
+        font-size: 14px;
+      }
+
+      .new-button {
+        width: calc(100% - 22px);
+        height: 40px;
+        margin: 12px 11px 8px;
+        border: 3px dashed #d7e3f8;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--blue);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .side-float-tools {
+        position: absolute;
+        left: 10px;
+        bottom: 160px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .float-bubble {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 2px solid #ffe2ed;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--pink);
+        box-shadow: 0 10px 24px rgba(246, 142, 171, 0.2);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .minimap {
+        position: absolute;
+        left: 22px;
+        right: 20px;
+        bottom: 12px;
+      }
+
+      .mini-window {
+        position: relative;
+        height: 122px;
+        border: 3px dashed #c8d9f3;
+        border-radius: 10px;
+        background:
+          linear-gradient(90deg, transparent 33%, rgba(77, 130, 216, 0.08) 33% 34%, transparent 34%),
+          linear-gradient(rgba(77, 130, 216, 0.08) 33%, transparent 33% 34%, rgba(77, 130, 216, 0.08) 34% 35%, transparent 35%),
+          #fffdf7;
+        overflow: hidden;
+        cursor: crosshair;
+      }
+
+      .mini-box {
+        position: absolute;
+        border-radius: 4px;
+        background: rgba(77, 130, 216, 0.45);
+      }
+
+      .mini-card {
+        position: absolute;
+        z-index: 1;
+        border-radius: 4px;
+        background: rgba(77, 130, 216, 0.45);
+        transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+      }
+
+      .mini-viewport {
+        position: absolute;
+        z-index: 2;
+        left: 64px;
+        top: 18px;
+        width: 188px;
+        height: 88px;
+        border: 3px solid var(--blue);
+        background: rgba(255, 216, 74, 0.13);
+      }
+
+      .viewport {
+        position: absolute;
+        inset: 0 0 0 302px;
+        overflow: hidden;
+      }
+
+      .top-guide {
+        position: absolute;
+        z-index: 30;
+        left: calc(50% + 151px);
+        top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transform: translateX(-50%);
+      }
+
+      .hint-pill,
+      .action-pill {
+        height: 46px;
+        border: 2px solid #ecf1fb;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.88);
+        color: #a2a0ad;
+        box-shadow: 0 8px 24px rgba(97, 126, 175, 0.08);
+        font-family: var(--font-code);
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+
+      .hint-pill {
+        display: flex;
+        align-items: center;
+        padding: 0 22px;
+      }
+
+      .action-pill {
+        min-width: 78px;
+        border: 3px dashed #d2def4;
+        color: var(--blue);
+        font-weight: 700;
+      }
+
+      .action-pill.undo {
+        min-width: 58px;
+        color: #bdcbea;
+      }
+
+      .board {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2200px;
+        height: 1280px;
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+
+      .grid-plane {
+        position: absolute;
+        inset: -300px;
+        background-image: radial-gradient(circle, rgba(84, 139, 218, 0.18) 1.5px, transparent 1.7px);
+        background-size: 24px 24px;
+      }
+
+      .connectors {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2200px;
+        height: 1280px;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .connectors path {
+        fill: none;
+        stroke: rgba(77, 130, 216, 0.52);
+        stroke-width: 3;
+        stroke-dasharray: 12 10;
+        stroke-linecap: round;
+      }
+
+      .connectors path.yellow {
+        stroke: rgba(255, 216, 74, 0.9);
+      }
+
+      .node-card,
+      .paper-note,
+      .side-paper {
+        position: absolute;
+        border: 2px dashed #c5d8f5;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+        cursor: grab;
+        transition: box-shadow 0.2s ease, scale 0.18s ease, border-color 0.18s ease;
+      }
+
+      .node-card:hover,
+      .paper-note:hover,
+      .side-paper:hover {
+        border-color: rgba(77, 130, 216, 0.62);
+        box-shadow: 0 20px 48px rgba(78, 116, 175, 0.18);
+      }
+
+      .canvas-card.is-card-dragging {
+        z-index: 80 !important;
+        scale: 1.035;
+        border-style: solid;
+        cursor: grabbing;
+      }
+
+      .card-controls {
+        position: absolute;
+        top: 7px;
+        right: 8px;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+
+      .canvas-card:hover .card-controls,
+      .canvas-card.is-card-dragging .card-controls {
+        opacity: 1;
+      }
+
+      .drag-grip {
+        display: grid;
+        width: 28px;
+        height: 24px;
+        place-items: center;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--blue);
+        font-family: var(--font-code);
+        font-size: 13px;
+        line-height: 1;
+      }
+
+      .node-card::before,
+      .paper-note::before,
+      .side-paper::before {
+        content: "";
+        position: absolute;
+        left: 24px;
+        top: -4px;
+        width: 42px;
+        height: 8px;
+        border-radius: 0 0 6px 6px;
+        background: var(--blue);
+        box-shadow: 0 -1px 0 rgba(77, 130, 216, 0.2) inset;
+      }
+
+      .node-card.yellow-tape::before,
+      .paper-note::before,
+      .side-paper::before {
+        background: var(--yellow);
+      }
+
+      .profile-card {
+        left: 360px;
+        top: 150px;
+        width: 320px;
+        min-height: 336px;
+        padding: 24px 28px;
+      }
+
+      .profile-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+      }
+
+      .avatar {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        border: 3px solid var(--yellow);
+        border-radius: 50%;
+        background: linear-gradient(140deg, #eaf4ff, #fff2be);
+        color: var(--blue);
+        font-family: var(--font-display);
+        font-size: 25px;
+        font-weight: 700;
+      }
+
+      .profile-card h1,
+      .node-card h2,
+      .paper-note h2,
+      .side-paper h2 {
+        margin: 0;
+        color: var(--blue);
+      }
+
+      .profile-card h1 {
+        font-size: 23px;
+        line-height: 1.05;
+      }
+
+      .profile-card p,
+      .node-card p,
+      .paper-note p,
+      .side-paper p {
+        margin: 0;
+        color: #55586a;
+        font-size: 13px;
+        line-height: 1.75;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 54px;
+        height: 22px;
+        margin: 4px 0 18px;
+        padding: 0 10px;
+        border: 2px dashed #cadcf6;
+        border-radius: 999px;
+        background: #fffdf2;
+        color: var(--blue);
+        font-family: var(--font-code);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .quote-box {
+        margin-top: 18px;
+        padding-top: 22px;
+        border-top: 2px dashed #dbe6f8;
+      }
+
+      .quote-line {
+        margin-bottom: 12px;
+        color: var(--blue);
+        font-family: var(--font-hand);
+        font-size: 25px;
+        font-weight: 700;
+      }
+
+      .quote-body {
+        position: relative;
+        padding-left: 14px;
+      }
+
+      .quote-body::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 5px;
+        bottom: 5px;
+        width: 4px;
+        border-radius: 999px;
+        background: var(--yellow);
+      }
+
+      .quote-source {
+        margin-top: 12px;
+        color: #aeb0bb;
+        font-family: var(--font-hand);
+        font-size: 18px;
+      }
+
+      .contact-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .tiny-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 68px;
+        height: 26px;
+        padding: 0 12px;
+        border: 2px solid #cfe0f8;
+        border-radius: 999px;
+        background: #f9fcff;
+        color: var(--blue);
+        font-family: var(--font-code);
+        font-size: 11px;
+        text-decoration: none;
+      }
+
+      .timeline-card {
+        left: 810px;
+        top: 130px;
+        width: 360px;
+        min-height: 420px;
+        padding: 28px 34px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: var(--blue);
+        font-family: var(--font-cn-title);
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .timeline {
+        position: relative;
+        display: grid;
+        gap: 20px;
+        padding-left: 24px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        bottom: 4px;
+        width: 3px;
+        border-radius: 999px;
+        background: var(--blue);
+      }
+
+      .time-item {
+        position: relative;
+      }
+
+      .time-item::before {
+        content: "";
+        position: absolute;
+        left: -27px;
+        top: 2px;
+        width: 14px;
+        height: 14px;
+        border: 3px solid var(--blue);
+        border-radius: 50%;
+        background: var(--paper);
+      }
+
+      .time-item.now::before {
+        background: var(--blue);
+      }
+
+      .date {
+        display: inline-block;
+        margin-bottom: 4px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: var(--yellow-soft);
+        color: #e0b51b;
+        font-family: var(--font-code);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .time-item strong {
+        display: block;
+        color: #34364a;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .time-item span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .ai-card {
+        left: 1340px;
+        top: 155px;
+        width: 245px;
+        min-height: 178px;
+        padding: 22px 24px;
+      }
+
+      .speech {
+        display: inline-flex;
+        margin-bottom: 18px;
+        padding: 7px 16px;
+        border: 2px dashed #d8e6fb;
+        border-radius: 999px;
+        color: #6d7890;
+        font-size: 13px;
+      }
+
+      .ai-card h2 {
+        margin-bottom: 8px;
+        font-family: var(--font-cn-title);
+        font-size: 20px;
+      }
+
+      .agent-card {
+        left: 1730px;
+        top: 164px;
+        width: 185px;
+        min-height: 112px;
+        padding: 18px 20px;
+        rotate: 1deg;
+      }
+
+      .agent-card h2 {
+        margin-bottom: 9px;
+        font-family: var(--font-hand);
+        font-size: 21px;
+        color: #303348;
+      }
+
+      .core-note {
+        left: 358px;
+        top: 565px;
+        width: 340px;
+        min-height: 218px;
+        padding: 28px;
+        border-color: #ffe08c;
+      }
+
+      .core-note h2 {
+        margin-bottom: 14px;
+        font-family: var(--font-cn-title);
+        font-size: 20px;
+      }
+
+      .core-note p {
+        color: #37394c;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .signature {
+        margin-top: 16px;
+        color: var(--blue);
+        font-family: var(--font-hand);
+        font-size: 18px;
+      }
+
+      .side-paper {
+        width: 230px;
+        min-height: 248px;
+        padding: 24px 22px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .side-paper h2 {
+        margin-bottom: 14px;
+        color: #2d3044;
+        font-family: var(--font-hand);
+        font-size: 23px;
+      }
+
+      .side-paper p + p {
+        margin-top: 11px;
+      }
+
+      .values-paper {
+        left: 1990px;
+        top: 88px;
+      }
+
+      .journey-paper {
+        left: 1990px;
+        top: 540px;
+      }
+
+      .bottom-card {
+        top: 885px;
+        width: 300px;
+        min-height: 180px;
+        padding: 24px;
+      }
+
+      .red-card {
+        left: 1340px;
+        border-color: #ffd2d9;
+        background: rgba(255, 242, 243, 0.84);
+      }
+
+      .blue-card {
+        left: 1730px;
+        background: rgba(239, 246, 255, 0.86);
+      }
+
+      .bottom-card h2 {
+        margin-bottom: 10px;
+        font-family: var(--font-cn-title);
+        font-size: 20px;
+      }
+
+      .skills-card {
+        left: 808px;
+        top: 620px;
+        width: 390px;
+        min-height: 172px;
+        padding: 24px 26px;
+      }
+
+      .skills-card h2,
+      .opinions-card h2,
+      .motto-card h2 {
+        margin-bottom: 13px;
+        font-family: var(--font-cn-title);
+        font-size: 20px;
+      }
+
+      .skill-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .skill-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 3px 12px;
+        border: 1.5px solid #cbdcf5;
+        border-radius: 999px;
+        background: rgba(237, 245, 255, 0.82);
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .skill-chip.primary {
+        border-color: var(--blue);
+        background: var(--yellow);
+        color: #253353;
+      }
+
+      .opinions-card {
+        left: 360px;
+        top: 840px;
+        width: 340px;
+        min-height: 194px;
+        padding: 24px 26px;
+      }
+
+      .opinion-item {
+        padding: 9px 0;
+        border-bottom: 1.5px dashed #d5e2f5;
+      }
+
+      .opinion-item:last-child {
+        border-bottom: 0;
+      }
+
+      .opinion-item strong {
+        display: block;
+        color: #303348;
+        font-size: 13px;
+      }
+
+      .opinion-item span {
+        color: var(--muted);
+        font-family: var(--font-code);
+        font-size: 11px;
+      }
+
+      .motto-card {
+        left: 1205px;
+        top: 548px;
+        width: 292px;
+        min-height: 168px;
+        padding: 24px 26px;
+        border-color: rgba(77, 130, 216, 0.75);
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .motto-card h2 {
+        color: var(--yellow);
+        font-family: var(--font-hand);
+        font-size: 24px;
+      }
+
+      .motto-card p {
+        color: rgba(255, 255, 255, 0.84);
+      }
+
+      .motto-card .quote-source {
+        color: rgba(255, 255, 255, 0.58);
+      }
+
+      .tiny-stars {
+        position: absolute;
+        color: #d8e4f7;
+        font-size: 28px;
+        pointer-events: none;
+      }
+
+      .s1 { left: 742px; top: 292px; }
+      .s2 { left: 1435px; top: 548px; }
+      .s3 { left: 1215px; top: 364px; color: #ffe489; font-size: 21px; }
+      .s4 { left: 520px; top: 520px; color: #ffe489; font-size: 20px; }
+
+      .bottom-hints {
+        position: absolute;
+        z-index: 25;
+        left: 334px;
+        bottom: 36px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 44px;
+        padding: 0 18px;
+        border: 2px dashed #cbdcf5;
+        border-radius: 10px;
+        background: rgba(255, 253, 247, 0.9);
+        color: #6a7181;
+        box-shadow: 0 12px 30px rgba(85, 115, 166, 0.12);
+        font-size: 14px;
+      }
+
+      .keycap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 66px;
+        height: 28px;
+        padding: 0 12px;
+        border: 2px solid #bfd6f8;
+        border-radius: 7px;
+        background: #f9fcff;
+        color: var(--blue);
+        font-family: var(--font-code);
+        font-size: 13px;
+      }
+
+      .zoom-toolbar {
+        position: absolute;
+        z-index: 35;
+        right: 28px;
+        bottom: 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 56px;
+        padding: 0 10px 0 22px;
+        border: 3px dashed #c9d9f2;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 16px 36px rgba(83, 119, 170, 0.17);
+      }
+
+      .zoom-toolbar button {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--blue);
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .zoom-value {
+        min-width: 58px;
+        color: #93b2e7;
+        font-family: var(--font-code);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .save-button {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 10px !important;
+        background: var(--yellow) !important;
+        color: #253353 !important;
+      }
+
+      .save-button.is-saved {
+        background: #28ca41 !important;
+        color: #fff !important;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 232px;
+        }
+
+        .viewport {
+          left: 232px;
+        }
+
+        .brand-name {
+          font-size: 20px;
+        }
+
+        .layer-item {
+          font-size: 14px;
+        }
+
+        .minimap {
+          display: none;
+        }
+
+        .top-guide {
+          left: calc(50% + 116px);
+        }
+
+        .hint-pill {
+          display: none;
+        }
+
+        .bottom-hints {
+          left: 248px;
+          right: 16px;
+          overflow: hidden;
+        }
+      }
+
+      @media (max-height: 760px) {
+        .side-float-tools {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Canvas layers">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div class="brand-name">clubsspades Canvas</div>
+        </div>
+
+        <div class="panel-title"><span class="spark">✦</span><span>Layers</span></div>
+        <div class="layer-list">
+          <div class="layer-item active" data-target="card-profile"><span class="layer-dot ring"></span><span>个人信息</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-timeline"><span class="layer-dot"></span><span>时间线</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-core"><span class="layer-dot ring"></span><span>核心叙事</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-skills"><span class="layer-dot"></span><span>技能标签</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-xhs"><span class="layer-dot pink"></span><span>小红书</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-os"><span class="layer-dot"></span><span>clubsspades OS</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-opinions"><span class="layer-dot ring"></span><span>观点输出</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-ai"><span class="layer-dot"></span><span>AI 伙伴</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-motto"><span class="layer-dot"></span><span>座右铭</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-values"><span class="layer-dot ring"></span><span>便签 - INTJ</span><span class="eye">◉</span></div>
+          <div class="layer-item" data-target="card-agent"><span class="layer-dot"></span><span>便签 - Agent Native</span><span class="eye">◉</span></div>
+        </div>
+
+        <button class="new-button" type="button">＋ 新建</button>
+
+        <div class="side-float-tools" aria-hidden="true">
+          <div class="float-bubble">⌘</div>
+          <div class="float-bubble">A</div>
+        </div>
+
+        <div class="minimap" aria-hidden="true">
+          <div class="panel-title" style="margin: 0 0 10px;"><span class="spark">✦</span><span>Minimap</span></div>
+          <div class="mini-window" id="minimap">
+            <span class="mini-viewport" id="miniViewport"></span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="top-guide">
+        <div class="hint-pill">Scroll 缩放 · Drag 移动画布</div>
+        <button class="action-pill" id="connectButton" type="button">⌁ 连接</button>
+        <button class="action-pill undo" type="button">↶</button>
+      </div>
+
+      <main class="viewport" id="viewport" aria-label="Personal OS canvas">
+        <section class="board" id="board">
+          <div class="grid-plane" aria-hidden="true"></div>
+
+          <svg class="connectors" id="connectors" viewBox="0 0 2200 1280" aria-hidden="true"></svg>
+
+          <section class="node-card profile-card yellow-tape canvas-card" id="card-profile">
+            <div class="profile-head">
+              <div class="avatar">C</div>
+              <div>
+                <h1>CLUBSSPADES</h1>
+                <p>在网络安全里搭建生活系统的人</p>
+              </div>
+            </div>
+            <span class="tag">INTJ</span>
+            <div class="quote-box">
+              <div class="quote-line">1 person + AI = 1 team</div>
+              <div class="quote-body">
+                <p>最会用 AI 的，是最知道自己想要什么的人。</p>
+                <div class="quote-source">"把复杂拆成可以推进的一步。"</div>
+              </div>
+              <div class="contact-row">
+                <a class="tiny-pill" href="mailto:hello@example.com">Email</a>
+                <a class="tiny-pill" href="#" aria-label="social link">小红书</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="node-card timeline-card canvas-card" id="card-timeline">
+            <div class="section-title"><span>📍</span><span>经历时间线</span></div>
+            <div class="timeline">
+              <div class="time-item now">
+                <span class="date">2026 至今</span>
+                <strong>clubsspades OS - 个人系统</strong>
+                <span>Security notes / AI workflow / personal site</span>
+              </div>
+              <div class="time-item">
+                <span class="date">2025</span>
+                <strong>网络安全学习与实验室</strong>
+                <span>Web security / CTF / tool building</span>
+              </div>
+              <div class="time-item">
+                <span class="date">2024</span>
+                <strong>游戏、内容与长期项目</strong>
+                <span>game player / knowledge base / writing</span>
+              </div>
+              <div class="time-item">
+                <span class="date">NOW</span>
+                <strong>把输入、作品和协作连成一张图</strong>
+                <span>1 person + AI = 1 team</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="node-card ai-card canvas-card" id="card-ai">
+            <div class="speech">嗨，我是一室～</div>
+            <h2>AI 伙伴：一室</h2>
+            <p>不是工具，是队友。</p>
+            <p>1 person + AI = 1 team</p>
+            <p>这不是口号，是日常。</p>
+          </section>
+
+          <section class="node-card agent-card canvas-card" id="card-agent">
+            <h2>Agent Native ✨</h2>
+            <p>不只是用 AI，而是和 AI 一起活。</p>
+          </section>
+
+          <section class="paper-note core-note canvas-card" id="card-core">
+            <h2>💡 核心叙事</h2>
+            <p>每一次都以为自己在走弯路，回头看才发现，都是在找同一件事：把混乱变成秩序，然后点亮其他人。</p>
+            <div class="signature">- CLUBSSPADES -</div>
+          </section>
+
+          <section class="side-paper values-paper canvas-card" id="card-values">
+            <h2>My Values</h2>
+            <p>做东西丑了我会睡不着觉</p>
+            <p>人类是不会被 AI 替代的</p>
+            <p>讨厌所有数据焦虑的信息</p>
+            <p>慢慢来比较快</p>
+          </section>
+
+          <section class="side-paper journey-paper canvas-card" id="card-journey">
+            <h2>My Journey</h2>
+            <p><strong>网络安全 → AI</strong></p>
+            <p>从系统、漏洞、攻防和自动化开始，把学习路径整理成可以复用的地图。</p>
+            <p><strong>同一件事</strong></p>
+            <p>回头看才发现，我一直都在搭自己的操作系统。</p>
+          </section>
+
+          <section class="node-card skills-card canvas-card" id="card-skills">
+            <h2>技能标签</h2>
+            <div class="skill-cloud">
+              <span class="skill-chip primary">Web Security</span>
+              <span class="skill-chip">CTF</span>
+              <span class="skill-chip">AI Workflow</span>
+              <span class="skill-chip">Fira Code</span>
+              <span class="skill-chip">Game Player</span>
+              <span class="skill-chip">Personal OS</span>
+            </div>
+          </section>
+
+          <section class="node-card opinions-card yellow-tape canvas-card" id="card-opinions">
+            <h2>观点输出</h2>
+            <div class="opinion-item"><strong>安全不是工具，是习惯</strong><span>note/security</span></div>
+            <div class="opinion-item"><strong>把知识变成能复用的系统</strong><span>workflow/os</span></div>
+            <div class="opinion-item"><strong>慢一点，做扎实一点</strong><span>life/design</span></div>
+          </section>
+
+          <section class="node-card motto-card canvas-card" id="card-motto">
+            <h2>座右铭</h2>
+            <p>复杂的事情，先画出来；混乱的地方，先命名它。</p>
+            <div class="quote-source">- clubsspades OS -</div>
+          </section>
+
+          <section class="node-card bottom-card red-card yellow-tape canvas-card" id="card-xhs">
+            <h2>📕 小红书</h2>
+            <p>记录学习、工具、生活系统和那些突然变清楚的瞬间。</p>
+          </section>
+
+          <section class="node-card bottom-card blue-card canvas-card" id="card-os">
+            <h2>clubsspades.ai</h2>
+            <p>把网络安全笔记、自动化工作流和个人知识库接到同一个入口。</p>
+          </section>
+
+          <span class="tiny-stars s1">✦</span>
+          <span class="tiny-stars s2">✦</span>
+          <span class="tiny-stars s3">⌁</span>
+          <span class="tiny-stars s4">⌁</span>
+        </section>
+      </main>
+
+      <div class="bottom-hints" aria-hidden="true">
+        <span class="keycap">Scroll</span><span>缩放</span>
+        <span>·</span>
+        <span class="keycap">Drag</span><span>移动画布</span>
+        <span>·</span>
+        <span class="keycap">⋮⋮</span><span>拖拽卡片</span>
+        <span>·</span>
+        <span class="keycap">双击</span><span>回到中心</span>
+      </div>
+
+      <div class="zoom-toolbar" aria-label="Zoom controls">
+        <button id="zoomOut" type="button">−</button>
+        <span class="zoom-value" id="zoomValue">58%</span>
+        <button id="zoomIn" type="button">＋</button>
+        <button type="button" aria-label="grid">⊞</button>
+        <button class="save-button" id="saveLayout" type="button" aria-label="save">▣</button>
+      </div>
+    </div>
+
+	    <script>
+	      var board = document.getElementById("board");
+	      var viewport = document.getElementById("viewport");
+	      var zoomValue = document.getElementById("zoomValue");
+	      var zoomIn = document.getElementById("zoomIn");
+	      var zoomOut = document.getElementById("zoomOut");
+	      var connectButton = document.getElementById("connectButton");
+	      var connectors = document.getElementById("connectors");
+	      var minimap = document.getElementById("minimap");
+	      var miniViewport = document.getElementById("miniViewport");
+	      var saveButton = document.getElementById("saveLayout");
+	      var layerItems = Array.from(document.querySelectorAll(".layer-item[data-target]"));
+	      var cards = Array.from(document.querySelectorAll(".canvas-card"));
+	      var BOARD_WIDTH = 2200;
+	      var BOARD_HEIGHT = 1280;
+	      var STORAGE_KEY = "clubsspades-canvas-layout-v2";
+	      var defaultState = { x: -56, y: -8, scale: 0.58 };
+	      var state = { x: -56, y: -8, scale: 0.58 };
+	      var dragging = false;
+	      var maxZ = 20;
+	      var connections = [
+	        ["card-profile", "card-timeline", "yellow"],
+	        ["card-profile", "card-core", "yellow"],
+	        ["card-profile", "card-ai", ""],
+	        ["card-timeline", "card-skills", ""],
+	        ["card-ai", "card-agent", ""],
+	        ["card-core", "card-opinions", "yellow"],
+	        ["card-skills", "card-xhs", "yellow"],
+	        ["card-timeline", "card-os", ""],
+	        ["card-motto", "card-values", ""],
+	        ["card-values", "card-journey", "yellow"]
+	      ];
+
+	      function clamp(value, min, max) {
+	        return Math.min(max, Math.max(min, value));
+	      }
+
+	      function getCardBox(card) {
+	        var styles = getComputedStyle(card);
+	        var left = parseFloat(card.style.left || styles.left) || 0;
+	        var top = parseFloat(card.style.top || styles.top) || 0;
+	        return {
+	          left: left,
+	          top: top,
+	          width: card.offsetWidth || parseFloat(styles.width) || 200,
+	          height: card.offsetHeight || parseFloat(styles.height) || 100
+	        };
+	      }
+
+	      function setCardPosition(card, left, top) {
+	        card.style.left = Math.round(left) + "px";
+	        card.style.top = Math.round(top) + "px";
+	      }
+
+	      function getCardCenter(card) {
+	        var box = getCardBox(card);
+	        return {
+	          x: box.left + box.width / 2,
+	          y: box.top + box.height / 2
+	        };
+	      }
+
+	      function getEdgePoint(card, target) {
+	        var box = getCardBox(card);
+	        var center = getCardCenter(card);
+	        var dx = target.x - center.x;
+	        var dy = target.y - center.y;
+	        var halfWidth = box.width / 2;
+	        var halfHeight = box.height / 2;
+	        var absDx = Math.abs(dx);
+	        var absDy = Math.abs(dy);
+	        var x = center.x;
+	        var y = center.y;
+
+	        if (dx === 0 && dy === 0) return { x: x, y: y };
+
+	        if (absDx / halfWidth > absDy / halfHeight) {
+	          x += dx > 0 ? halfWidth : -halfWidth;
+	          y += dy * (halfWidth / absDx);
+	        } else {
+	          y += dy > 0 ? halfHeight : -halfHeight;
+	          x += dx * (halfHeight / absDy);
+	        }
+
+	        return { x: x, y: y };
+	      }
+
+	      function updateConnections() {
+	        var paths = connections.map(function (connection) {
+	          var source = document.getElementById(connection[0]);
+	          var target = document.getElementById(connection[1]);
+	          if (!source || !target) return "";
+
+	          var sourceCenter = getCardCenter(source);
+	          var targetCenter = getCardCenter(target);
+	          var start = getEdgePoint(source, targetCenter);
+	          var end = getEdgePoint(target, sourceCenter);
+	          var dx = end.x - start.x;
+	          var dy = end.y - start.y;
+	          var bend = Math.min(72, Math.sqrt(dx * dx + dy * dy) * 0.24);
+	          var cp1x = start.x + dx * 0.32 + (dy > 0 ? bend : -bend) * 0.22;
+	          var cp1y = start.y + dy * 0.32 - (dx > 0 ? bend : -bend) * 0.22;
+	          var cp2x = end.x - dx * 0.32 - (dy > 0 ? bend : -bend) * 0.22;
+	          var cp2y = end.y - dy * 0.32 + (dx > 0 ? bend : -bend) * 0.22;
+	          var cls = connection[2] ? " class=\"" + connection[2] + "\"" : "";
+	          return "<path" + cls + " d=\"M" + start.x + "," + start.y + " C" + cp1x + "," + cp1y + " " + cp2x + "," + cp2y + " " + end.x + "," + end.y + "\"></path>";
+	        }).join("");
+
+	        connectors.innerHTML = paths;
+	      }
+
+	      function ensureCardControls(card) {
+	        if (card.querySelector(".card-controls")) return;
+	        var controls = document.createElement("div");
+	        controls.className = "card-controls";
+	        controls.innerHTML = "<span class=\"drag-grip\" aria-hidden=\"true\">⋮⋮</span>";
+	        card.appendChild(controls);
+	      }
+
+	      function updateLayerActive(cardId) {
+	        layerItems.forEach(function (item) {
+	          item.classList.toggle("active", item.dataset.target === cardId);
+	        });
+	      }
+
+	      function updateMinimap() {
+	        if (!minimap || !miniViewport) return;
+	        var miniWidth = minimap.clientWidth;
+	        var miniHeight = minimap.clientHeight;
+	        var viewWidth = viewport.clientWidth / state.scale;
+	        var viewHeight = viewport.clientHeight / state.scale;
+	        var viewX = -state.x / state.scale;
+	        var viewY = -state.y / state.scale;
+
+	        miniViewport.style.left = (viewX / BOARD_WIDTH * miniWidth) + "px";
+	        miniViewport.style.top = (viewY / BOARD_HEIGHT * miniHeight) + "px";
+	        miniViewport.style.width = clamp(viewWidth / BOARD_WIDTH * miniWidth, 20, miniWidth * 1.4) + "px";
+	        miniViewport.style.height = clamp(viewHeight / BOARD_HEIGHT * miniHeight, 18, miniHeight * 1.4) + "px";
+
+	        cards.forEach(function (card) {
+	          var miniCard = minimap.querySelector("[data-mini-card=\"" + card.id + "\"]");
+	          if (!miniCard) {
+	            miniCard = document.createElement("span");
+	            miniCard.className = "mini-card";
+	            miniCard.dataset.miniCard = card.id;
+	            minimap.appendChild(miniCard);
+	          }
+	          var box = getCardBox(card);
+	          miniCard.style.left = (box.left / BOARD_WIDTH * miniWidth) + "px";
+	          miniCard.style.top = (box.top / BOARD_HEIGHT * miniHeight) + "px";
+	          miniCard.style.width = Math.max(6, box.width / BOARD_WIDTH * miniWidth) + "px";
+	          miniCard.style.height = Math.max(5, box.height / BOARD_HEIGHT * miniHeight) + "px";
+	        });
+	      }
+
+	      function render() {
+	        board.style.transform = "translate(" + state.x + "px, " + state.y + "px) scale(" + state.scale + ")";
+	        zoomValue.textContent = Math.round(state.scale * 100) + "%";
+	        updateMinimap();
+	      }
+
+      function zoomAt(clientX, clientY, delta) {
+        var rect = viewport.getBoundingClientRect();
+        var localX = clientX - rect.left;
+        var localY = clientY - rect.top;
+        var beforeX = (localX - state.x) / state.scale;
+        var beforeY = (localY - state.y) / state.scale;
+        state.scale = clamp(state.scale + delta, 0.42, 1.35);
+        state.x = localX - beforeX * state.scale;
+        state.y = localY - beforeY * state.scale;
+        render();
+      }
+
+      viewport.addEventListener("wheel", function (event) {
+        event.preventDefault();
+        zoomAt(event.clientX, event.clientY, -event.deltaY * 0.001);
+      }, { passive: false });
+
+	      viewport.addEventListener("pointerdown", function (event) {
+	        if (event.target.closest("a, button")) return;
+	        if (event.target.closest(".canvas-card")) return;
+	        dragging = true;
+	        document.body.classList.add("is-dragging");
+        viewport.setPointerCapture(event.pointerId);
+        var startX = event.clientX;
+        var startY = event.clientY;
+        var originX = state.x;
+        var originY = state.y;
+
+        function move(moveEvent) {
+          if (!dragging) return;
+          state.x = originX + moveEvent.clientX - startX;
+          state.y = originY + moveEvent.clientY - startY;
+          render();
+        }
+
+        function up(upEvent) {
+          dragging = false;
+          document.body.classList.remove("is-dragging");
+          viewport.releasePointerCapture(upEvent.pointerId);
+          viewport.removeEventListener("pointermove", move);
+          viewport.removeEventListener("pointerup", up);
+          viewport.removeEventListener("pointercancel", up);
+        }
+
+        viewport.addEventListener("pointermove", move);
+        viewport.addEventListener("pointerup", up);
+        viewport.addEventListener("pointercancel", up);
+      });
+
+	      viewport.addEventListener("dblclick", function () {
+	        state = { x: defaultState.x, y: defaultState.y, scale: defaultState.scale };
+	        render();
+	      });
+
+      zoomIn.addEventListener("click", function () {
+        var rect = viewport.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.08);
+      });
+
+      zoomOut.addEventListener("click", function () {
+        var rect = viewport.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, -0.08);
+      });
+
+	      connectButton.addEventListener("click", function () {
+	        document.body.classList.toggle("is-connecting");
+	        connectButton.textContent = document.body.classList.contains("is-connecting") ? "● 连线中" : "⌁ 连接";
+	      });
+
+	      function focusCard(cardId) {
+	        var card = document.getElementById(cardId);
+	        if (!card) return;
+	        var box = getCardBox(card);
+	        state.x = viewport.clientWidth / 2 - (box.left + box.width / 2) * state.scale;
+	        state.y = viewport.clientHeight / 2 - (box.top + box.height / 2) * state.scale;
+	        maxZ += 1;
+	        card.style.zIndex = maxZ;
+	        card.animate([
+	          { boxShadow: "0 0 0 3px rgba(77, 130, 216, 0.75), 0 20px 48px rgba(78, 116, 175, 0.22)" },
+	          { boxShadow: "var(--shadow)" }
+	        ], { duration: 720, easing: "ease-out" });
+	        updateLayerActive(cardId);
+	        render();
+	      }
+
+	      layerItems.forEach(function (item) {
+	        item.addEventListener("click", function () {
+	          focusCard(item.dataset.target);
+	        });
+	      });
+
+	      cards.forEach(function (card) {
+	        ensureCardControls(card);
+	        card.addEventListener("pointerdown", function (event) {
+	          if (event.target.closest("a, button")) return;
+	          if (document.body.classList.contains("is-connecting")) return;
+	          event.stopPropagation();
+	          card.setPointerCapture(event.pointerId);
+	          var box = getCardBox(card);
+	          var startX = event.clientX;
+	          var startY = event.clientY;
+	          var startLeft = box.left;
+	          var startTop = box.top;
+	          maxZ += 1;
+	          card.style.zIndex = maxZ;
+	          card.classList.add("is-card-dragging");
+	          updateLayerActive(card.id);
+
+	          function move(moveEvent) {
+	            var dx = (moveEvent.clientX - startX) / state.scale;
+	            var dy = (moveEvent.clientY - startY) / state.scale;
+	            setCardPosition(card, startLeft + dx, startTop + dy);
+	            updateConnections();
+	            updateMinimap();
+	          }
+
+	          function up(upEvent) {
+	            card.classList.remove("is-card-dragging");
+	            card.releasePointerCapture(upEvent.pointerId);
+	            card.removeEventListener("pointermove", move);
+	            card.removeEventListener("pointerup", up);
+	            card.removeEventListener("pointercancel", up);
+	          }
+
+	          card.addEventListener("pointermove", move);
+	          card.addEventListener("pointerup", up);
+	          card.addEventListener("pointercancel", up);
+	        });
+	      });
+
+	      minimap.addEventListener("pointerdown", function (event) {
+	        event.preventDefault();
+	        var rect = minimap.getBoundingClientRect();
+	        var x = event.clientX - rect.left;
+	        var y = event.clientY - rect.top;
+	        var targetX = x / rect.width * BOARD_WIDTH;
+	        var targetY = y / rect.height * BOARD_HEIGHT;
+	        state.x = viewport.clientWidth / 2 - targetX * state.scale;
+	        state.y = viewport.clientHeight / 2 - targetY * state.scale;
+	        render();
+	      });
+
+	      function saveLayout() {
+	        var layout = {
+	          state: state,
+	          cards: {}
+	        };
+	        cards.forEach(function (card) {
+	          var box = getCardBox(card);
+	          layout.cards[card.id] = {
+	            left: box.left,
+	            top: box.top
+	          };
+	        });
+	        localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+	        saveButton.classList.add("is-saved");
+	        saveButton.textContent = "✓";
+	        window.setTimeout(function () {
+	          saveButton.classList.remove("is-saved");
+	          saveButton.textContent = "▣";
+	        }, 900);
+	      }
+
+	      function restoreLayout() {
+	        var raw = localStorage.getItem(STORAGE_KEY);
+	        if (!raw) return;
+	        try {
+	          var layout = JSON.parse(raw);
+	          if (layout.state) {
+	            state = {
+	              x: typeof layout.state.x === "number" ? layout.state.x : state.x,
+	              y: typeof layout.state.y === "number" ? layout.state.y : state.y,
+	              scale: typeof layout.state.scale === "number" ? layout.state.scale : state.scale
+	            };
+	          }
+	          if (layout.cards) {
+	            cards.forEach(function (card) {
+	              var saved = layout.cards[card.id];
+	              if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
+	                setCardPosition(card, saved.left, saved.top);
+	              }
+	            });
+	          }
+	        } catch (error) {
+	          localStorage.removeItem(STORAGE_KEY);
+	        }
+	      }
+
+	      saveButton.addEventListener("click", saveLayout);
+
+	      restoreLayout();
+	      updateConnections();
+	      render();
+	    </script>
+  </body>
+</html>
